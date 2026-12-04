@@ -40,7 +40,7 @@ import StrokeColorIndicatorComponent from '../../containers/stroke-color-indicat
 import StrokeWidthIndicatorComponent from '../../containers/stroke-width-indicator.jsx';
 import TextMode from '../../containers/text-mode.jsx';
 import HitboxOverlay from '../hitbox-mode/hitbox-overlay.jsx';
-import HitboxTools, {HitboxResetButton, HitboxTraceTools} from '../hitbox-mode/hitbox-tools.jsx';
+import HitboxTools, {HitboxResetButton} from '../hitbox-mode/hitbox-tools.jsx';
 import HitboxSession from '../../helper/hitbox-session';
 import hitboxStyles from '../hitbox-mode/hitbox-mode.css';
 
@@ -98,22 +98,9 @@ const PaintEditorComponent = props => (
                         width={props.width}
                     />
                 </div>
-                {/* Second Row (hitbox mode: Trace; the row keeps the canvas at the height paper.js draws for) */}
+                {/* Second Row (hitbox mode: empty; the row keeps the canvas at the height paper.js draws for) */}
                 {props.hitboxSession ?
-                    <div className={styles.row}>
-                        <InputGroup
-                            className={classNames(
-                                styles.row,
-                                styles.modDashedBorder,
-                                styles.modLabeledIconHeight
-                            )}
-                        >
-                            <HitboxTraceTools
-                                session={props.hitboxSession}
-                                version={props.hitboxVersion}
-                            />
-                        </InputGroup>
-                    </div> : isVector(props.format) ?
+                    <div className={classNames(styles.row, styles.modLabeledIconHeight)} /> : isVector(props.format) ?
                     <div className={styles.row}>
                         <InputGroup
                             className={classNames(

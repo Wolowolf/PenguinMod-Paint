@@ -171,10 +171,11 @@ class HitboxOverlay extends React.Component {
                 original: JSON.parse(JSON.stringify(session.shapes[index]))});
             return;
         }
-        const part = session.shapes === null ? session.auto.findIndex(loop => pointInOutline(loop, x, y)) : -1;
+        const part = session.shapes === null ?
+            session.auto.findIndex(shape => pointInOutline(shapeOutline(shape), x, y)) : -1;
         if (part >= 0) {
-            // The automatic outline becomes polygons of their own, to edit (the clicked part chosen)
-            session.apply(session.auto.map(loop => ({type: 'polygon', points: loop.slice()})), part);
+            // The automatic hitbox's shapes become shapes of their own, to edit (the clicked one chosen)
+            session.apply(JSON.parse(JSON.stringify(session.auto)), part);
             return;
         }
         session.select(-1);
@@ -407,12 +408,12 @@ class HitboxOverlay extends React.Component {
         const children = [];
         if (this.root && this.props.viewBounds) {
             if (shapes === null) {
-                session.auto.forEach((loop, i) => {
+                session.auto.forEach((shape, i) => {
                     children.push(
                         <polygon
                             className={styles.outline}
                             key={`auto${i}`}
-                            points={points(loop)}
+                            points={points(shapeOutline(shape))}
                         />
                     );
                 });

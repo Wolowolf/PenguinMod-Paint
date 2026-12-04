@@ -147,7 +147,7 @@ const convexPieces = clean => {
  * @return {?Array<object>} null for the automatic outline
  */
 const fromEngine = shapes => {
-    if (!Array.isArray(shapes) || isRoundedAuto(shapes)) return null;
+    if (!Array.isArray(shapes) || autoTolerance(shapes) !== null) return null;
     const out = [];
     const groups = new Set();
     for (const shape of shapes) {
@@ -256,15 +256,20 @@ const pointInOutline = (points, x, y) => {
 };
 
 /**
- * Section 380: whether the costume's hitboxes say "the automatic hitbox, corners rounded".
+ * Section 381: the tolerance of the automatic hitbox the costume's hitboxes ask for ([{type: 'auto', tolerance}]).
  * @param {?Array<object>} shapes - the costume's hitboxes
- * @return {boolean} rounded automatic hitbox
+ * @param {number} [fallback] - the tolerance of the automatic hitbox without one of its own
+ * @return {?number} the tolerance; null when the costume has shapes of its own
  */
-const isRoundedAuto = shapes => Array.isArray(shapes) && shapes.length === 1 && !!shapes[0] &&
-    shapes[0].type === 'auto' && !!shapes[0].rounded;
+const autoTolerance = (shapes, fallback = null) => {
+    if (!Array.isArray(shapes)) return fallback;
+    if (shapes.length !== 1 || !shapes[0] || shapes[0].type !== 'auto') return null;
+    const tolerance = Number(shapes[0].tolerance);
+    return tolerance > 0 && isFinite(tolerance) ? tolerance : fallback;
+};
 
 export {
-    isRoundedAuto,
+    autoTolerance,
     convexPieces,
     cleanPolygon,
     fromEngine,

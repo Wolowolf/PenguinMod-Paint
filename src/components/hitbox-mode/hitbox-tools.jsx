@@ -3,9 +3,6 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
-import Label from '../forms/label.jsx';
-import Input from '../forms/input.jsx';
-import LiveInputHOC from '../forms/live-input-hoc.jsx';
 import ToolSelectComponent from '../tool-select-base/tool-select-base.jsx';
 import HitboxSession from '../../helper/hitbox-session';
 import paintMessages from '../../lib/messages.js';
@@ -17,7 +14,8 @@ import polygonIcon from './polygon.svg';
 import deleteIcon from '../mode-tools/icons/delete.svg';
 import styles from './hitbox-mode.css';
 
-const LiveInput = LiveInputHOC(Input);
+// Section 381: the tolerance slider's end, stage units
+const MAX_TOLERANCE = 20;
 
 const messages = defineMessages({
     box: {
@@ -35,16 +33,6 @@ const messages = defineMessages({
         description: 'Hitbox mode tool that adds a pill hitbox (a bar with round ends)',
         id: 'paint.hitbox.pill'
     },
-    rounded: {
-        defaultMessage: 'Rounded',
-        description: 'Hitbox mode switch: the automatic hitbox with rounded corners',
-        id: 'paint.hitbox.rounded'
-    },
-    roundedTitle: {
-        defaultMessage: 'Round the corners of the automatic hitbox, so that sprites slide past each other\'s corners',
-        description: 'Tooltip of the hitbox mode switch that rounds the automatic hitbox\'s corners',
-        id: 'paint.hitbox.roundedTitle'
-    },
     polygon: {
         defaultMessage: 'Polygon (click the corners, then click the first one or press Enter)',
         description: 'Hitbox mode tool that adds a polygon hitbox',
@@ -61,24 +49,20 @@ const messages = defineMessages({
         id: 'paint.hitbox.automatic'
     },
     automaticTitle: {
-        defaultMessage: 'Use the costume\'s outline as its hitbox again',
+        defaultMessage: 'Fit boxes, circles, pills and polygons to the costume again',
         description: 'Tooltip of the hitbox mode button that goes back to the automatic hitbox',
         id: 'paint.hitbox.automaticTitle'
     },
-    trace: {
-        defaultMessage: 'Trace outline',
-        description: 'Hitbox mode button that makes hitbox polygons that follow the costume outline',
-        id: 'paint.hitbox.trace'
-    },
-    traceTitle: {
-        defaultMessage: 'Make polygons that follow the costume\'s outline, dents included',
-        description: 'Tooltip of the hitbox mode button that traces the costume outline',
-        id: 'paint.hitbox.traceTitle'
-    },
     tolerance: {
         defaultMessage: 'Tolerance',
-        description: 'Label of the number (stage pixels) that says how far a traced hitbox may stray from the outline',
+        description: 'Label of the slider (stage pixels) that says how far the automatic hitbox may stray from the ' +
+            'costume outline',
         id: 'paint.hitbox.tolerance'
+    },
+    toleranceTitle: {
+        defaultMessage: 'How far the automatic hitbox may stray from the costume: more gives fewer, simpler shapes',
+        description: 'Tooltip of the automatic hitbox tolerance slider',
+        id: 'paint.hitbox.toleranceTitle'
     }
 });
 
@@ -110,8 +94,8 @@ const HitboxTools = props => {
     );
 };
 
-// "Automatic": back to the costume's outline (below the canvas, beside the Done button); "Rounded" beside it
-// (section 380): the automatic hitbox's corners rounded, only while it is used
+// "Automatic": back to the fitted shapes (below the canvas, beside the Done button); its tolerance slider beside it
+// (section 381), only while the automatic hitbox is used
 const HitboxResetButton = injectIntl(props => (
     <React.Fragment>
         <button
@@ -122,15 +106,24 @@ const HitboxResetButton = injectIntl(props => (
         >
             {props.intl.formatMessage(messages.automatic)}
         </button>
-        <button
-            aria-pressed={props.session.rounded}
-            className={styles.textButton}
-            disabled={props.session.shapes !== null}
-            title={props.intl.formatMessage(messages.roundedTitle)}
-            onClick={() => props.session.setRounded(!props.session.rounded)}
+        <label
+            className={styles.tolerance}
+            data-disabled={props.session.shapes !== null}
+            title={props.intl.formatMessage(messages.toleranceTitle)}
         >
-            {props.intl.formatMessage(messages.rounded)}
-        </button>
+            {props.intl.formatMessage(messages.tolerance)}
+            <input
+                className={styles.slider}
+                disabled={props.session.shapes !== null}
+                max={MAX_TOLERANCE}
+                min={1}
+                step={1}
+                type="range"
+                value={props.session.tolerance}
+                onChange={e => props.session.setTolerance(Number(e.target.value))}
+            />
+            <span className={styles.toleranceValue}>{props.session.tolerance}</span>
+        </label>
     </React.Fragment>
 ));
 
@@ -140,37 +133,7 @@ HitboxResetButton.propTypes = {
     version: PropTypes.number
 };
 
-// "Trace outline" and its tolerance (stage pixels), in the second row above the canvas
-const HitboxTraceTools = injectIntl(props => (
-    <React.Fragment>
-        <button
-            className={styles.textButton}
-            title={props.intl.formatMessage(messages.traceTitle)}
-            onClick={() => props.session.trace()}
-        >
-            {props.intl.formatMessage(messages.trace)}
-        </button>
-        <Label text={props.intl.formatMessage(messages.tolerance)}>
-            <LiveInput
-                range
-                small
-                max={20}
-                min={1}
-                type="number"
-                value={props.session.tolerance}
-                onSubmit={value => props.session.setTolerance(value)}
-            />
-        </Label>
-    </React.Fragment>
-));
-
-HitboxTraceTools.propTypes = {
-    session: PropTypes.instanceOf(HitboxSession).isRequired,
-    // eslint-disable-next-line react/no-unused-prop-types
-    version: PropTypes.number
-};
-
-export {HitboxResetButton, HitboxTraceTools};
+export {HitboxResetButton};
 
 HitboxTools.propTypes = {
     className: PropTypes.string,
