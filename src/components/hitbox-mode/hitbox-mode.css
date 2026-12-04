@@ -55,7 +55,7 @@
     opacity: 0.35;
 }
 
-.reset-button {
+.text-button {
     margin: 0.25rem;
     padding: 0.25rem;
     border: none;
@@ -65,7 +65,7 @@
     cursor: pointer;
 }
 
-.reset-button:disabled {
+.text-button:disabled {
     color: var(--text-disabled, #aaa);
     cursor: default;
 }

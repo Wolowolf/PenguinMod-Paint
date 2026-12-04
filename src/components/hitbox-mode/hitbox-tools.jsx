@@ -3,6 +3,9 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
+import Label from '../forms/label.jsx';
+import Input from '../forms/input.jsx';
+import LiveInputHOC from '../forms/live-input-hoc.jsx';
 import ToolSelectComponent from '../tool-select-base/tool-select-base.jsx';
 import HitboxSession from '../../helper/hitbox-session';
 import paintMessages from '../../lib/messages.js';
@@ -12,6 +15,8 @@ import circleIcon from './circle.svg';
 import polygonIcon from './polygon.svg';
 import deleteIcon from '../mode-tools/icons/delete.svg';
 import styles from './hitbox-mode.css';
+
+const LiveInput = LiveInputHOC(Input);
 
 const messages = defineMessages({
     box: {
@@ -43,6 +48,21 @@ const messages = defineMessages({
         defaultMessage: 'Use the costume\'s outline as its hitbox again',
         description: 'Tooltip of the hitbox mode button that goes back to the automatic hitbox',
         id: 'paint.hitbox.automaticTitle'
+    },
+    trace: {
+        defaultMessage: 'Trace outline',
+        description: 'Hitbox mode button that makes hitbox polygons that follow the costume outline',
+        id: 'paint.hitbox.trace'
+    },
+    traceTitle: {
+        defaultMessage: 'Make polygons that follow the costume\'s outline, dents included',
+        description: 'Tooltip of the hitbox mode button that traces the costume outline',
+        id: 'paint.hitbox.traceTitle'
+    },
+    tolerance: {
+        defaultMessage: 'Tolerance',
+        description: 'Label of the number (stage pixels) that says how far a traced hitbox may stray from the outline',
+        id: 'paint.hitbox.tolerance'
     }
 });
 
@@ -76,7 +96,7 @@ const HitboxTools = props => {
 // "Automatic": back to the costume's outline (below the canvas, beside the Done button)
 const HitboxResetButton = injectIntl(props => (
     <button
-        className={styles.resetButton}
+        className={styles.textButton}
         disabled={props.session.shapes === null}
         title={props.intl.formatMessage(messages.automaticTitle)}
         onClick={() => props.session.reset()}
@@ -91,7 +111,37 @@ HitboxResetButton.propTypes = {
     version: PropTypes.number
 };
 
-export {HitboxResetButton};
+// "Trace outline" and its tolerance (stage pixels), in the second row above the canvas
+const HitboxTraceTools = injectIntl(props => (
+    <React.Fragment>
+        <button
+            className={styles.textButton}
+            title={props.intl.formatMessage(messages.traceTitle)}
+            onClick={() => props.session.trace()}
+        >
+            {props.intl.formatMessage(messages.trace)}
+        </button>
+        <Label text={props.intl.formatMessage(messages.tolerance)}>
+            <LiveInput
+                range
+                small
+                max={20}
+                min={1}
+                type="number"
+                value={props.session.tolerance}
+                onSubmit={value => props.session.setTolerance(value)}
+            />
+        </Label>
+    </React.Fragment>
+));
+
+HitboxTraceTools.propTypes = {
+    session: PropTypes.instanceOf(HitboxSession).isRequired,
+    // eslint-disable-next-line react/no-unused-prop-types
+    version: PropTypes.number
+};
+
+export {HitboxResetButton, HitboxTraceTools};
 
 HitboxTools.propTypes = {
     className: PropTypes.string,

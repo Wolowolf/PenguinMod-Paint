@@ -42,6 +42,10 @@ class PaperCanvas extends React.Component {
     componentDidMount () {
         paper.setup(this.canvas);
         paper.view.on('resize', this.onViewResize);
+        // Desktop fork (section 379): paper.js follows the window's size only; the canvas also changes size when the
+        // rows above it do (hitbox mode, tools with taller options), and was then shown stretched
+        this.resizeObserver = new ResizeObserver(() => this.recalibrateSize());
+        this.resizeObserver.observe(this.canvas);
         resetZoom();
         if (this.props.zoomLevelId) {
             this.props.setZoomLevelId(this.props.zoomLevelId);
@@ -85,6 +89,7 @@ class PaperCanvas extends React.Component {
         }
     }
     componentWillUnmount () {
+        this.resizeObserver.disconnect();
         document.removeEventListener('pm-theme-colors-changed', updateWorkspaceColor);
         this.clearQueuedImport();
         // shouldZoomToFit means the zoom level hasn't been initialized yet

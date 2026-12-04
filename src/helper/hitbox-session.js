@@ -4,15 +4,21 @@
 import {fromEngine, toEngine} from './hitbox-shapes';
 
 const MAX_UNDO = 100;
+// The engine's tolerance for the automatic hitbox (scratch-render pm-hitbox-trace.js DEFAULT_TOLERANCE), where the
+// tolerance input starts: a copy, the paint editor does not depend on the renderer
+const DEFAULT_TOLERANCE = 2;
 
 class HitboxSession {
     /**
      * @param {function} save - called with the engine's shapes (null for the automatic outline)
      * @param {function} changed - called after anything shown changes
+     * @param {function} traceOutlines - (tolerance) -> the costume's traced outlines, flat loops in stage units (no
+     * tolerance: the automatic hitbox's)
      */
-    constructor (save, changed) {
+    constructor (save, changed, traceOutlines) {
         this.save = save;
         this.changed = changed;
+        this.traceOutlines = traceOutlines;
         this.shapes = null;
         this.auto = [];
         this.tool = 'select';
@@ -20,16 +26,18 @@ class HitboxSession {
         this.draft = null;
         this.undoStack = [];
         this.redoStack = [];
+        this.tolerance = DEFAULT_TOLERANCE; // stage units, for Trace
+        this.traced = null; // the shapes the last Trace made, as text (a later Trace replaces them in place)
     }
 
     /**
      * Start on a costume: its saved shapes and automatic outline; the history starts again.
      * @param {?Array<object>} engineShapes - the costume's `hitboxes`
-     * @param {Array<number>} auto - the automatic outline, flat points (empty when unknown)
      */
-    load (engineShapes, auto) {
+    load (engineShapes) {
         this.shapes = fromEngine(engineShapes);
-        this.auto = auto || [];
+        this.auto = this.traceOutlines() || []; // the automatic hitbox's outlines, one flat loop per part
+        this.traced = null;
         this.selected = -1;
         this.draft = null;
         this.undoStack = [];
@@ -118,6 +126,31 @@ class HitboxSession {
         const shapes = this.shapes.slice();
         shapes.splice(this.selected, 1);
         this.apply(shapes, -1);
+    }
+
+    /**
+     * The costume's outline as polygons. Right after a Trace (shapes unchanged since) the new one replaces it
+     * without another undo step, so trying tolerances is one edit.
+     */
+    trace () {
+        const shapes = (this.traceOutlines(this.tolerance) || []).map(points => ({type: 'polygon', points}));
+        if (!shapes.length) return;
+        this.draft = null;
+        if (this.shapes && this.traced === this.snapshot()) {
+            this.shapes = shapes;
+            this.selected = -1;
+            this.commit();
+        } else {
+            this.apply(shapes, -1);
+        }
+        this.traced = this.snapshot();
+    }
+
+    /** A new Trace tolerance; traces again when the shapes are still the last Trace's. */
+    setTolerance (tolerance) {
+        this.tolerance = tolerance;
+        if (this.shapes && this.traced === this.snapshot()) this.trace();
+        else this.changed();
     }
 
     /** Back to the automatic outline. */

@@ -157,7 +157,7 @@ class PaintEditor extends React.Component {
     loadHitboxes () {
         const session = this.state.hitboxSession;
         if (!session) return;
-        session.load(this.props.onGetHitboxes(), this.props.onGetAutoHitbox ? this.props.onGetAutoHitbox() : []);
+        session.load(this.props.onGetHitboxes());
     }
     handleToggleHitboxMode () {
         if (this.state.hitboxSession) {
@@ -171,7 +171,8 @@ class PaintEditor extends React.Component {
         this.props.removeTextEditTarget();
         const session = new HitboxSession(
             shapes => this.props.onUpdateHitboxes(shapes),
-            () => this.setState(state => ({hitboxVersion: state.hitboxVersion + 1}))
+            () => this.setState(state => ({hitboxVersion: state.hitboxVersion + 1})),
+            tolerance => (this.props.onTraceHitbox ? this.props.onTraceHitbox(tolerance) : [])
         );
         this.setState({hitboxSession: session}, () => this.loadHitboxes());
     }
@@ -443,7 +444,7 @@ PaintEditor.propTypes = {
     mode: PropTypes.oneOf(Object.keys(Modes)).isRequired,
     name: PropTypes.string,
     onDeactivateEyeDropper: PropTypes.func.isRequired,
-    onGetAutoHitbox: PropTypes.func, // desktop fork (hitbox editor mode): the automatic outline, flat points
+    onTraceHitbox: PropTypes.func, // desktop fork (section 379): (tolerance) -> traced outlines, flat loops
     onGetHitboxes: PropTypes.func, // the open costume's own hitbox shapes (nothing: the automatic outline)
     onUpdateHitboxes: PropTypes.func, // saves the open costume's hitbox shapes (null: the automatic outline)
     onKeyPress: PropTypes.func.isRequired,
