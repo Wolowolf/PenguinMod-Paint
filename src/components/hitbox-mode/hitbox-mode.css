@@ -13,6 +13,7 @@
 
 .overlay[data-tool="box"],
 .overlay[data-tool="circle"],
+.overlay[data-tool="pill"],
 .overlay[data-tool="polygon"] {
     cursor: crosshair;
 }
@@ -63,6 +64,11 @@
     color: var(--paint-text-primary, var(--text-primary));
     font-size: 0.75rem;
     cursor: pointer;
+}
+
+/* Section 380: "Rounded" while on: text in the Accent purpose */
+.text-button[aria-pressed="true"] {
+    color: var(--ui-accent, #00c3ff);
 }
 
 .text-button:disabled {

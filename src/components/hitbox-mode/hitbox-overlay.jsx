@@ -1,5 +1,5 @@
 // Desktop fork (hitbox editor mode): the costume's hitboxes drawn over the faded costume, and every mouse action of
-// the hitbox mode (add a box, a circle or a polygon, select, move, drag a corner). Lines are whole screen pixels at
+// the hitbox mode (add a box, a circle, a pill or a polygon, select, move, drag a corner). Lines are whole screen pixels at
 // any display scale and zoom: `--pm-hairline` wide, their points snapped to the screen's pixel grid.
 import paper from '@turbowarp/paper';
 import PropTypes from 'prop-types';
@@ -17,6 +17,14 @@ const GRAB = 6; // CSS px around a handle that still grabs it
 const MIN_DRAG = 3; // CSS px: less is a click
 const DEFAULT_SIZE = 40; // stage units of a shape added by a click
 const MIN_SIZE = 1; // stage units: a box or circle never loses its area (the engine would drop it)
+
+// A pill's unit direction across its middle (straight up when both ends are one point)
+const pillNormal = shape => {
+    const dx = shape.x2 - shape.x1;
+    const dy = shape.y2 - shape.y1;
+    const length = Math.sqrt((dx * dx) + (dy * dy));
+    return length === 0 ? [0, 1] : [-dy / length, dx / length];
+};
 
 class HitboxOverlay extends React.Component {
     constructor (props) {
@@ -92,6 +100,13 @@ class HitboxOverlay extends React.Component {
             return [[shape.x + r, shape.y, 0], [shape.x, shape.y + r, 1],
                 [shape.x - r, shape.y, 2], [shape.x, shape.y - r, 3]];
         }
+        if (shape.type === 'pill') {
+            // both ends, and the radius beside the middle
+            const [nx, ny] = pillNormal(shape);
+            const r = Math.abs(shape.r);
+            return [[shape.x1, shape.y1, 0], [shape.x2, shape.y2, 1],
+                [((shape.x1 + shape.x2) / 2) + (nx * r), ((shape.y1 + shape.y2) / 2) + (ny * r), 2]];
+        }
         const out = [];
         for (let i = 0; i < shape.points.length; i += 2) out.push([shape.points[i], shape.points[i + 1], i / 2]);
         return out;
@@ -138,7 +153,7 @@ class HitboxOverlay extends React.Component {
             session.changed();
             return;
         }
-        if (tool === 'box' || tool === 'circle') {
+        if (tool === 'box' || tool === 'circle' || tool === 'pill') {
             this.startDrag({kind: 'create', tool, startView: [vx, vy], start: [x, y]});
             return;
         }
@@ -186,6 +201,9 @@ class HitboxOverlay extends React.Component {
                 return {type: 'box', x: (drag.start[0] + x) / 2, y: (drag.start[1] + y) / 2,
                     w: Math.max(MIN_SIZE, Math.abs(dx)), h: Math.max(MIN_SIZE, Math.abs(dy))};
             }
+            if (drag.tool === 'pill') {
+                return {type: 'pill', x1: drag.start[0], y1: drag.start[1], x2: x, y2: y, r: DEFAULT_SIZE / 4};
+            }
             return {type: 'circle', x: drag.start[0], y: drag.start[1],
                 r: Math.max(MIN_SIZE, Math.sqrt((dx * dx) + (dy * dy)))};
         }
@@ -196,6 +214,11 @@ class HitboxOverlay extends React.Component {
                     shape.points[i] += dx;
                     shape.points[i + 1] += dy;
                 }
+            } else if (shape.type === 'pill') {
+                shape.x1 += dx;
+                shape.y1 += dy;
+                shape.x2 += dx;
+                shape.y2 += dy;
             } else {
                 shape.x += dx;
                 shape.y += dy;
@@ -213,6 +236,21 @@ class HitboxOverlay extends React.Component {
             const rx = x - shape.x;
             const ry = y - shape.y;
             shape.r = Math.max(MIN_SIZE, Math.sqrt((rx * rx) + (ry * ry)));
+            return shape;
+        }
+        if (shape.type === 'pill') {
+            if (drag.handle === 0) {
+                shape.x1 = x;
+                shape.y1 = y;
+            } else if (drag.handle === 1) {
+                shape.x2 = x;
+                shape.y2 = y;
+            } else {
+                const [nx, ny] = pillNormal(shape);
+                const mx = (shape.x1 + shape.x2) / 2;
+                const my = (shape.y1 + shape.y2) / 2;
+                shape.r = Math.max(MIN_SIZE / 2, Math.abs(((x - mx) * nx) + ((y - my) * ny)));
+            }
             return shape;
         }
         shape.points[drag.handle * 2] = x;
@@ -254,9 +292,10 @@ class HitboxOverlay extends React.Component {
         } else if (drag.kind === 'create') {
             // A click adds a shape of the default size around the click
             const [x, y] = drag.start;
-            const shape = drag.tool === 'box' ?
-                {type: 'box', x, y, w: DEFAULT_SIZE, h: DEFAULT_SIZE} :
-                {type: 'circle', x, y, r: DEFAULT_SIZE / 2};
+            const half = DEFAULT_SIZE / 2;
+            const shape = drag.tool === 'box' ? {type: 'box', x, y, w: DEFAULT_SIZE, h: DEFAULT_SIZE} :
+                drag.tool === 'pill' ? {type: 'pill', x1: x - half, y1: y, x2: x + half, y2: y, r: DEFAULT_SIZE / 4} :
+                    {type: 'circle', x, y, r: half};
             const shapes = (session.shapes || []).concat([shape]);
             session.apply(shapes, shapes.length - 1);
         }

@@ -1,7 +1,7 @@
 // Desktop fork (hitbox editor mode): what the hitbox mode edits for the open costume: its shapes (null = the
 // automatic outline), the chosen tool and shape, a polygon being clicked, and its own undo history. Every finished
 // edit is saved into the costume at once through `save` (the engine's `vm.setCostumeHitboxes`).
-import {fromEngine, toEngine} from './hitbox-shapes';
+import {fromEngine, isRoundedAuto, toEngine} from './hitbox-shapes';
 
 const MAX_UNDO = 100;
 // The engine's tolerance for the automatic hitbox (scratch-render pm-hitbox-trace.js DEFAULT_TOLERANCE), where the
@@ -12,14 +12,15 @@ class HitboxSession {
     /**
      * @param {function} save - called with the engine's shapes (null for the automatic outline)
      * @param {function} changed - called after anything shown changes
-     * @param {function} traceOutlines - (tolerance) -> the costume's traced outlines, flat loops in stage units (no
-     * tolerance: the automatic hitbox's)
+     * @param {function} traceOutlines - (tolerance, roundCorners) -> {outlines, shapes}: the costume's traced
+     * outlines, flat loops in stage units, and the same parts as shapes (no tolerance: the automatic hitbox's)
      */
     constructor (save, changed, traceOutlines) {
         this.save = save;
         this.changed = changed;
         this.traceOutlines = traceOutlines;
         this.shapes = null;
+        this.rounded = false; // section 380: the automatic hitbox with rounded corners
         this.auto = [];
         this.tool = 'select';
         this.selected = -1;
@@ -36,7 +37,8 @@ class HitboxSession {
      */
     load (engineShapes) {
         this.shapes = fromEngine(engineShapes);
-        this.auto = this.traceOutlines() || []; // the automatic hitbox's outlines, one flat loop per part
+        this.rounded = isRoundedAuto(engineShapes);
+        this.loadAuto();
         this.traced = null;
         this.selected = -1;
         this.draft = null;
@@ -45,8 +47,14 @@ class HitboxSession {
         this.changed();
     }
 
+    /** The automatic hitbox's outlines as it looks (rounded or not), one flat loop per part. */
+    loadAuto () {
+        const trace = this.traceOutlines(undefined, this.rounded); // eslint-disable-line no-undefined
+        this.auto = (trace && trace.outlines) || [];
+    }
+
     snapshot () {
-        return this.shapes ? JSON.stringify(this.shapes) : null;
+        return JSON.stringify({shapes: this.shapes, rounded: this.rounded});
     }
 
     /** Remember the shapes before an edit (call once per edit, before changing them). */
@@ -64,7 +72,8 @@ class HitboxSession {
 
     /** Save the shapes shown into the costume. */
     commit () {
-        this.save(toEngine(this.shapes));
+        if (this.shapes === null) this.save(this.rounded ? [{type: 'auto', rounded: true}] : null);
+        else this.save(toEngine(this.shapes));
         this.changed();
     }
 
@@ -77,7 +86,12 @@ class HitboxSession {
     }
 
     restore (text) {
-        this.shapes = text === null ? null : JSON.parse(text);
+        const state = JSON.parse(text);
+        if (state.rounded !== this.rounded) {
+            this.rounded = state.rounded;
+            this.loadAuto();
+        }
+        this.shapes = state.shapes;
         this.selected = -1;
         this.draft = null;
         this.commit();
@@ -133,7 +147,8 @@ class HitboxSession {
      * without another undo step, so trying tolerances is one edit.
      */
     trace () {
-        const shapes = (this.traceOutlines(this.tolerance) || []).map(points => ({type: 'polygon', points}));
+        const trace = this.traceOutlines(this.tolerance);
+        const shapes = (trace && trace.shapes) || [];
         if (!shapes.length) return;
         this.draft = null;
         if (this.shapes && this.traced === this.snapshot()) {
@@ -151,6 +166,18 @@ class HitboxSession {
         this.tolerance = tolerance;
         if (this.shapes && this.traced === this.snapshot()) this.trace();
         else this.changed();
+    }
+
+    /**
+     * Section 380: the automatic hitbox's corners rounded or not (only while the automatic hitbox is used).
+     * @param {boolean} rounded - rounded
+     */
+    setRounded (rounded) {
+        if (this.shapes !== null || this.rounded === rounded) return;
+        this.remember();
+        this.rounded = rounded;
+        this.loadAuto();
+        this.commit();
     }
 
     /** Back to the automatic outline. */

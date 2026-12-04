@@ -12,6 +12,7 @@ import paintMessages from '../../lib/messages.js';
 import selectIcon from '../select-mode/select.svg';
 import boxIcon from '../rect-mode/rectangle.svg';
 import circleIcon from './circle.svg';
+import pillIcon from './pill.svg';
 import polygonIcon from './polygon.svg';
 import deleteIcon from '../mode-tools/icons/delete.svg';
 import styles from './hitbox-mode.css';
@@ -28,6 +29,21 @@ const messages = defineMessages({
         defaultMessage: 'Circle',
         description: 'Hitbox mode tool that adds a circle hitbox',
         id: 'paint.hitbox.circle'
+    },
+    pill: {
+        defaultMessage: 'Pill',
+        description: 'Hitbox mode tool that adds a pill hitbox (a bar with round ends)',
+        id: 'paint.hitbox.pill'
+    },
+    rounded: {
+        defaultMessage: 'Rounded',
+        description: 'Hitbox mode switch: the automatic hitbox with rounded corners',
+        id: 'paint.hitbox.rounded'
+    },
+    roundedTitle: {
+        defaultMessage: 'Round the corners of the automatic hitbox, so that sprites slide past each other\'s corners',
+        description: 'Tooltip of the hitbox mode switch that rounds the automatic hitbox\'s corners',
+        id: 'paint.hitbox.roundedTitle'
     },
     polygon: {
         defaultMessage: 'Polygon (click the corners, then click the first one or press Enter)',
@@ -81,6 +97,7 @@ const HitboxTools = props => {
             {tool('select', paintMessages.select, selectIcon)}
             {tool('box', messages.box, boxIcon)}
             {tool('circle', messages.circle, circleIcon)}
+            {tool('pill', messages.pill, pillIcon)}
             {tool('polygon', messages.polygon, polygonIcon)}
             <ToolSelectComponent
                 disabled={!session.shapes || session.selected < 0}
@@ -93,16 +110,28 @@ const HitboxTools = props => {
     );
 };
 
-// "Automatic": back to the costume's outline (below the canvas, beside the Done button)
+// "Automatic": back to the costume's outline (below the canvas, beside the Done button); "Rounded" beside it
+// (section 380): the automatic hitbox's corners rounded, only while it is used
 const HitboxResetButton = injectIntl(props => (
-    <button
-        className={styles.textButton}
-        disabled={props.session.shapes === null}
-        title={props.intl.formatMessage(messages.automaticTitle)}
-        onClick={() => props.session.reset()}
-    >
-        {props.intl.formatMessage(messages.automatic)}
-    </button>
+    <React.Fragment>
+        <button
+            className={styles.textButton}
+            disabled={props.session.shapes === null}
+            title={props.intl.formatMessage(messages.automaticTitle)}
+            onClick={() => props.session.reset()}
+        >
+            {props.intl.formatMessage(messages.automatic)}
+        </button>
+        <button
+            aria-pressed={props.session.rounded}
+            className={styles.textButton}
+            disabled={props.session.shapes !== null}
+            title={props.intl.formatMessage(messages.roundedTitle)}
+            onClick={() => props.session.setRounded(!props.session.rounded)}
+        >
+            {props.intl.formatMessage(messages.rounded)}
+        </button>
+    </React.Fragment>
 ));
 
 HitboxResetButton.propTypes = {

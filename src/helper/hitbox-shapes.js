@@ -4,9 +4,8 @@
 // polygon is saved as convex pieces that share a `group` number; the first piece also keeps the whole `outline`, which
 // lets the editor show and edit it as one polygon again. The engine ignores both fields.
 
-// The same number of sides the engine turns a circle into (scratch-render pm-hitbox.js CIRCLE_SIDES): kept as a copy,
-// the paint editor does not depend on the renderer.
-const CIRCLE_SIDES = 24;
+// Section 380: the engine keeps circles and pills exact; the editor draws their ends with this many sides per turn
+const OUTLINE_SIDES = 32;
 
 const round = value => Math.round(value * 100) / 100;
 
@@ -148,7 +147,7 @@ const convexPieces = clean => {
  * @return {?Array<object>} null for the automatic outline
  */
 const fromEngine = shapes => {
-    if (!Array.isArray(shapes)) return null;
+    if (!Array.isArray(shapes) || isRoundedAuto(shapes)) return null;
     const out = [];
     const groups = new Set();
     for (const shape of shapes) {
@@ -162,7 +161,7 @@ const fromEngine = shapes => {
                 continue;
             }
         }
-        if (shape.type === 'box' || shape.type === 'circle') {
+        if (shape.type === 'box' || shape.type === 'circle' || shape.type === 'pill') {
             out.push(Object.assign({}, shape));
         } else if (shape.type === 'polygon' && Array.isArray(shape.points)) {
             out.push({type: 'polygon', points: shape.points.slice()});
@@ -185,6 +184,9 @@ const toEngine = shapes => {
             out.push({type: 'box', x: round(shape.x), y: round(shape.y), w: round(shape.w), h: round(shape.h)});
         } else if (shape.type === 'circle') {
             out.push({type: 'circle', x: round(shape.x), y: round(shape.y), r: round(shape.r)});
+        } else if (shape.type === 'pill') {
+            out.push({type: 'pill', x1: round(shape.x1), y1: round(shape.y1), x2: round(shape.x2), y2: round(shape.y2),
+                r: round(shape.r)});
         } else if (shape.type === 'polygon') {
             const points = shape.points.map(round);
             const clean = cleanPolygon(points);
@@ -216,9 +218,25 @@ const shapeOutline = shape => {
     if (shape.type === 'circle') {
         const r = Math.abs(shape.r);
         const out = [];
-        for (let i = 0; i < CIRCLE_SIDES; i++) {
-            const angle = i * 2 * Math.PI / CIRCLE_SIDES;
+        for (let i = 0; i < OUTLINE_SIDES; i++) {
+            const angle = i * 2 * Math.PI / OUTLINE_SIDES;
             out.push(shape.x + (r * Math.cos(angle)), shape.y + (r * Math.sin(angle)));
+        }
+        return out;
+    }
+    if (shape.type === 'pill') {
+        // two half circles joined by straight sides
+        const r = Math.abs(shape.r);
+        const start = Math.atan2(shape.y2 - shape.y1, shape.x2 - shape.x1) - (Math.PI / 2);
+        const out = [];
+        const half = OUTLINE_SIDES / 2;
+        for (let end = 0; end < 2; end++) {
+            const x = end ? shape.x1 : shape.x2;
+            const y = end ? shape.y1 : shape.y2;
+            for (let i = 0; i <= half; i++) {
+                const angle = start + (end * Math.PI) + (i * Math.PI / half);
+                out.push(x + (r * Math.cos(angle)), y + (r * Math.sin(angle)));
+            }
         }
         return out;
     }
@@ -237,8 +255,16 @@ const pointInOutline = (points, x, y) => {
     return inside;
 };
 
+/**
+ * Section 380: whether the costume's hitboxes say "the automatic hitbox, corners rounded".
+ * @param {?Array<object>} shapes - the costume's hitboxes
+ * @return {boolean} rounded automatic hitbox
+ */
+const isRoundedAuto = shapes => Array.isArray(shapes) && shapes.length === 1 && !!shapes[0] &&
+    shapes[0].type === 'auto' && !!shapes[0].rounded;
+
 export {
-    CIRCLE_SIDES,
+    isRoundedAuto,
     convexPieces,
     cleanPolygon,
     fromEngine,
