@@ -24,6 +24,7 @@ import {getSelectedLeafItems} from '../helper/selection';
 import {convertToBitmap, convertToVector} from '../helper/bitmap';
 import {resizeView, resetZoom, zoomOnSelection, OUTERMOST_ZOOM_LEVEL} from '../helper/view';
 import EyeDropperTool from '../helper/tools/eye-dropper';
+import HitboxSession from '../helper/hitbox-session';
 
 import Modes, {BitmapModes, VectorModes} from '../lib/modes';
 import Formats, {isBitmap, isVector} from '../lib/format';
@@ -90,11 +91,18 @@ class PaintEditor extends React.Component {
             'handleChangeTheme',
             'handleZoomIn',
             'handleZoomOut',
-            'handleZoomReset'
+            'handleZoomReset',
+            'handleToggleHitboxMode',
+            'handleHitboxUndo',
+            'handleHitboxRedo',
+            'canHitboxUndo',
+            'canHitboxRedo'
         ]);
         this.state = {
             canvas: null,
-            colorInfo: null
+            colorInfo: null,
+            hitboxSession: null, // desktop fork (hitbox editor mode): set while the hitbox mode is on
+            hitboxVersion: 0
         };
         this.props.setLayout(this.props.rtl ? 'rtl' : 'ltr');
         this.props.onCustomFontsChanged(this.props.customFonts);
@@ -137,11 +145,47 @@ class PaintEditor extends React.Component {
             this.stopEyeDroppingLoop();
         }
 
+        if (this.state.hitboxSession && this.props.imageId !== prevProps.imageId) this.loadHitboxes();
+
         if (this.props.format === Formats.VECTOR && isBitmap(prevProps.format)) {
             convertToVector(this.props.clearSelectedItems, this.props.onUpdateImage);
         } else if (isVector(prevProps.format) && this.props.format === Formats.BITMAP) {
             convertToBitmap(this.props.clearSelectedItems, this.props.onUpdateImage, this.props.fontInlineFn);
         }
+    }
+    // Desktop fork (hitbox editor mode)
+    loadHitboxes () {
+        const session = this.state.hitboxSession;
+        if (!session) return;
+        session.load(this.props.onGetHitboxes(), this.props.onGetAutoHitbox ? this.props.onGetAutoHitbox() : []);
+    }
+    handleToggleHitboxMode () {
+        if (this.state.hitboxSession) {
+            this.setState({hitboxSession: null});
+            return;
+        }
+        if (this.props.isEyeDropping) {
+            if (this.props.previousTool) this.props.previousTool.activate();
+            this.props.onDeactivateEyeDropper();
+        }
+        this.props.removeTextEditTarget();
+        const session = new HitboxSession(
+            shapes => this.props.onUpdateHitboxes(shapes),
+            () => this.setState(state => ({hitboxVersion: state.hitboxVersion + 1}))
+        );
+        this.setState({hitboxSession: session}, () => this.loadHitboxes());
+    }
+    handleHitboxUndo () {
+        if (this.state.hitboxSession) this.state.hitboxSession.undo();
+    }
+    handleHitboxRedo () {
+        if (this.state.hitboxSession) this.state.hitboxSession.redo();
+    }
+    canHitboxUndo () {
+        return !!this.state.hitboxSession && this.state.hitboxSession.canUndo;
+    }
+    canHitboxRedo () {
+        return !!this.state.hitboxSession && this.state.hitboxSession.canRedo;
     }
     componentWillUnmount () {
         document.removeEventListener('keydown', this.props.onKeyPress);
@@ -334,11 +378,14 @@ class PaintEditor extends React.Component {
     render () {
         return (
             <PaintEditorComponent
-                canRedo={this.props.shouldShowRedo}
-                canUndo={this.props.shouldShowUndo}
+                // new functions on each hitbox edit, so that the (connected, pure) undo buttons draw again
+                canRedo={this.state.hitboxSession ? () => this.canHitboxRedo() : this.props.shouldShowRedo}
+                canUndo={this.state.hitboxSession ? () => this.canHitboxUndo() : this.props.shouldShowUndo}
                 canvas={this.state.canvas}
                 colorInfo={this.state.colorInfo}
                 format={this.props.format}
+                hitboxSession={this.state.hitboxSession}
+                hitboxVersion={this.state.hitboxVersion}
                 image={this.props.image}
                 imageFormat={this.props.imageFormat}
                 imageId={this.props.imageId}
@@ -356,10 +403,12 @@ class PaintEditor extends React.Component {
                 zoomLevelId={this.props.zoomLevelId}
                 onChangeTheme={this.handleChangeTheme}
                 onManageFonts={this.props.onManageFonts}
-                onRedo={this.props.onRedo}
+                onRedo={this.state.hitboxSession ? this.handleHitboxRedo : this.props.onRedo}
                 onSwitchToBitmap={this.props.handleSwitchToBitmap}
                 onSwitchToVector={this.props.handleSwitchToVector}
-                onUndo={this.props.onUndo}
+                onToggleHitboxMode={this.props.onGetHitboxes && this.props.onUpdateHitboxes ?
+                    this.handleToggleHitboxMode : null}
+                onUndo={this.state.hitboxSession ? this.handleHitboxUndo : this.props.onUndo}
                 onUpdateImage={this.props.onUpdateImage}
                 onUpdateName={this.props.onUpdateName}
                 onZoomIn={this.handleZoomIn}
@@ -394,6 +443,9 @@ PaintEditor.propTypes = {
     mode: PropTypes.oneOf(Object.keys(Modes)).isRequired,
     name: PropTypes.string,
     onDeactivateEyeDropper: PropTypes.func.isRequired,
+    onGetAutoHitbox: PropTypes.func, // desktop fork (hitbox editor mode): the automatic outline, flat points
+    onGetHitboxes: PropTypes.func, // the open costume's own hitbox shapes (nothing: the automatic outline)
+    onUpdateHitboxes: PropTypes.func, // saves the open costume's hitbox shapes (null: the automatic outline)
     onKeyPress: PropTypes.func.isRequired,
     onRedo: PropTypes.func.isRequired,
     onUndo: PropTypes.func.isRequired,

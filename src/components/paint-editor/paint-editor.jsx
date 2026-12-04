@@ -39,17 +39,32 @@ import SelectMode from '../../containers/select-mode.jsx';
 import StrokeColorIndicatorComponent from '../../containers/stroke-color-indicator.jsx';
 import StrokeWidthIndicatorComponent from '../../containers/stroke-width-indicator.jsx';
 import TextMode from '../../containers/text-mode.jsx';
+import HitboxOverlay from '../hitbox-mode/hitbox-overlay.jsx';
+import HitboxTools, {HitboxResetButton} from '../hitbox-mode/hitbox-tools.jsx';
+import HitboxSession from '../../helper/hitbox-session';
+import hitboxStyles from '../hitbox-mode/hitbox-mode.css';
 
 import Formats, {isBitmap, isVector} from '../../lib/format';
 import styles from './paint-editor.css';
 
 import bitmapIcon from './icons/bitmap.svg';
+import hitboxIcon from './icons/hitbox.svg';
 import zoomInIcon from './icons/zoom-in.svg';
 import zoomOutIcon from './icons/zoom-out.svg';
 import zoomResetIcon from './icons/zoom-reset.svg';
 import themeIcon from './icons/theme.svg';
 
 const messages = defineMessages({
+    hitbox: {
+        defaultMessage: 'Hitbox',
+        description: 'Label for button that shows and edits the costume hitbox',
+        id: 'paint.paintEditor.hitbox'
+    },
+    hitboxDone: {
+        defaultMessage: 'Done',
+        description: 'Label for button that leaves the hitbox mode',
+        id: 'paint.paintEditor.hitboxDone'
+    },
     bitmap: {
         defaultMessage: 'Convert to Bitmap',
         description: 'Label for button that converts the paint editor to bitmap mode',
@@ -84,7 +99,7 @@ const PaintEditorComponent = props => (
                     />
                 </div>
                 {/* Second Row */}
-                {isVector(props.format) ?
+                {props.hitboxSession ? null : isVector(props.format) ?
                     <div className={styles.row}>
                         <InputGroup
                             className={classNames(
@@ -146,7 +161,14 @@ const PaintEditorComponent = props => (
 
         <div className={styles.topAlignRow}>
             {/* Modes */}
-            {props.canvas !== null && isVector(props.format) ? ( // eslint-disable-line no-negated-condition
+            {props.canvas !== null && props.hitboxSession ? (
+                <HitboxTools
+                    className={styles.modeSelector}
+                    session={props.hitboxSession}
+                    version={props.hitboxVersion}
+                />
+            ) : null}
+            {props.canvas !== null && !props.hitboxSession && isVector(props.format) ? ( // eslint-disable-line no-negated-condition
                 <div className={styles.modeSelector}>
                     <SelectMode
                         onUpdateImage={props.onUpdateImage}
@@ -196,7 +218,7 @@ const PaintEditorComponent = props => (
                 </div>
             ) : null}
 
-            {props.canvas !== null && isBitmap(props.format) ? ( // eslint-disable-line no-negated-condition
+            {props.canvas !== null && !props.hitboxSession && isBitmap(props.format) ? ( // eslint-disable-line no-negated-condition
                 <div className={styles.modeSelector}>
                     <BitBrushMode
                         onUpdateImage={props.onUpdateImage}
@@ -232,7 +254,7 @@ const PaintEditorComponent = props => (
                 <ScrollableCanvas
                     canvas={props.canvas}
                     hideScrollbars={props.isEyeDropping}
-                    style={styles.canvasContainer}
+                    style={classNames(styles.canvasContainer, {[hitboxStyles.faded]: !!props.hitboxSession})}
                 >
                     <PaperCanvas
                         canvasRef={props.setCanvas}
@@ -262,9 +284,38 @@ const PaintEditorComponent = props => (
                             </Box>
                         ) : null
                     }
+                    {props.hitboxSession ? (
+                        <HitboxOverlay
+                            session={props.hitboxSession}
+                            version={props.hitboxVersion}
+                        />
+                    ) : null}
                 </ScrollableCanvas>
                 <div className={styles.canvasControls}>
-                    {isVector(props.format) ?
+                    {/* desktop fork (hitbox editor mode): one wrapper that always exists, so that the buttons
+                        changing inside it never move what addons add to this row */}
+                    <div className={hitboxStyles.leftButtons}>
+                    {props.onToggleHitboxMode ? (
+                        <Button
+                            className={classNames(styles.bitmapButton, hitboxStyles.hitboxButton)}
+                            onClick={props.onToggleHitboxMode}
+                        >
+                            <img
+                                className={styles.bitmapButtonIcon}
+                                draggable={false}
+                                src={hitboxIcon}
+                            />
+                            <span className={styles.buttonText}>
+                                {props.intl.formatMessage(props.hitboxSession ? messages.hitboxDone : messages.hitbox)}
+                            </span>
+                        </Button>
+                    ) : null}
+                    {props.hitboxSession ? (
+                        <HitboxResetButton
+                            session={props.hitboxSession}
+                            version={props.hitboxVersion}
+                        />
+                    ) : isVector(props.format) ?
                         <Button
                             className={styles.bitmapButton}
                             onClick={props.onSwitchToBitmap}
@@ -293,6 +344,7 @@ const PaintEditorComponent = props => (
                                 </span>
                             </Button> : null
                     }
+                    </div>
                     {/* Zoom controls */}
                     <InputGroup className={styles.zoomControls}>
                         <ButtonGroup>
@@ -356,6 +408,8 @@ PaintEditorComponent.propTypes = {
     canvas: PropTypes.instanceOf(Element),
     colorInfo: Loupe.propTypes.colorInfo,
     format: PropTypes.oneOf(Object.keys(Formats)),
+    hitboxSession: PropTypes.instanceOf(HitboxSession),
+    hitboxVersion: PropTypes.number,
     image: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.instanceOf(HTMLImageElement)
@@ -369,6 +423,7 @@ PaintEditorComponent.propTypes = {
     onManageFonts: PropTypes.func,
     onRedo: PropTypes.func.isRequired,
     onSwitchToBitmap: PropTypes.func.isRequired,
+    onToggleHitboxMode: PropTypes.func,
     onSwitchToVector: PropTypes.func.isRequired,
     onUndo: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,

@@ -1,0 +1,71 @@
+/* Desktop fork (hitbox editor mode). Outlines and handles in the Accent purpose; lines --pm-hairline wide. */
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: default;
+    touch-action: none;
+}
+
+.overlay[data-tool="box"],
+.overlay[data-tool="circle"],
+.overlay[data-tool="polygon"] {
+    cursor: crosshair;
+}
+
+.drawing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.outline {
+    fill: none;
+    stroke: var(--ui-accent, #00c3ff);
+    stroke-width: var(--pm-hairline, 1px);
+    stroke-linejoin: miter;
+    shape-rendering: crispEdges;
+}
+
+.handle {
+    fill: var(--ui-accent, #00c3ff);
+    stroke: none;
+    shape-rendering: crispEdges;
+}
+
+/* The hitbox button sits before the convert button (or Automatic), both on the left of the zoom buttons */
+.left-buttons {
+    display: flex;
+    margin-inline-end: auto;
+}
+
+.hitbox-button {
+    margin-inline-end: 0.5rem;
+}
+
+/* The costume, faded while its hitboxes are edited (a plain opacity) */
+.faded canvas {
+    opacity: 0.35;
+}
+
+.reset-button {
+    margin: 0.25rem;
+    padding: 0.25rem;
+    border: none;
+    background: none;
+    color: var(--paint-text-primary, var(--text-primary));
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.reset-button:disabled {
+    color: var(--text-disabled, #aaa);
+    cursor: default;
+}
