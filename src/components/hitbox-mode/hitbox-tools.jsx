@@ -61,6 +61,17 @@ const messages = defineMessages({
         description: 'Right end of the automatic hitbox slider: fewer, simpler shapes that are quicker to test',
         id: 'paint.hitbox.cheap'
     },
+    cost: {
+        defaultMessage: 'Cost {cost}',
+        description: 'Touching cost of the hitbox shown; 1 is one shape of the cheapest kind, more costs more',
+        id: 'paint.hitbox.cost'
+    },
+    costTitle: {
+        defaultMessage: 'How long touching tests take with this hitbox: 1 is one shape of the cheapest kind ' +
+            '(a triangle); higher costs more.',
+        description: 'Tooltip of the hitbox cost',
+        id: 'paint.hitbox.costTitle'
+    },
     levelTitle: {
         defaultMessage: 'Left: shapes that follow the costume closely. Right: fewer, simpler shapes, quicker to ' +
             'test for touching.',
@@ -127,6 +138,14 @@ const HitboxResetButton = injectIntl(props => (
             />
             {props.intl.formatMessage(messages.cheap)}
         </label>
+        {props.session.score === null ? null : (
+            <span
+                className={styles.cost}
+                title={props.intl.formatMessage(messages.costTitle)}
+            >
+                {props.intl.formatMessage(messages.cost, {cost: props.session.score.toFixed(2)})}
+            </span>
+        )}
     </React.Fragment>
 ));
 

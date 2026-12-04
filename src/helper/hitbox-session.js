@@ -14,11 +14,13 @@ class HitboxSession {
      * @param {function} save - called with the engine's shapes (null for the automatic outline)
      * @param {function} changed - called after anything shown changes
      * @param {function} fitAuto - (level) -> the costume's automatic hitbox at that level, as shapes
+     * @param {?function} scoreOf - (engine shapes) -> their touching cost (section 385), 1 = the cheapest shape
      */
-    constructor (save, changed, fitAuto) {
+    constructor (save, changed, fitAuto, scoreOf) {
         this.save = save;
         this.changed = changed;
         this.fitAuto = fitAuto;
+        this.scoreOf = scoreOf;
         this.shapes = null;
         this.level = DEFAULT_LEVEL; // section 383: the automatic hitbox's, 1 (tight) .. 20 (cheap)
         this.auto = []; // the automatic hitbox's shapes, as shown
@@ -96,6 +98,12 @@ class HitboxSession {
         this.selected = -1;
         this.draft = null;
         this.commit();
+    }
+
+    /** Section 385: the touching cost of the hitbox shown (drawn or automatic), or null when it is not known. */
+    get score () {
+        if (!this.scoreOf) return null;
+        return this.scoreOf(this.shapes === null ? this.auto : toEngine(this.shapes));
     }
 
     get canUndo () {

@@ -81,6 +81,13 @@
     font-size: 0.75rem;
 }
 
+/* Section 385: the hitbox's touching cost, in the ink of the row */
+.cost {
+    margin: 0.25rem;
+    color: var(--paint-text-primary, var(--text-primary));
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
 .level[data-disabled="true"] {
     color: var(--text-disabled, #aaa);
 }
