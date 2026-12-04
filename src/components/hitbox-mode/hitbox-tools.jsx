@@ -14,8 +14,6 @@ import polygonIcon from './polygon.svg';
 import deleteIcon from '../mode-tools/icons/delete.svg';
 import styles from './hitbox-mode.css';
 
-// Section 381: the tolerance slider's end, stage units
-const MAX_TOLERANCE = 20;
 
 const messages = defineMessages({
     box: {
@@ -53,16 +51,21 @@ const messages = defineMessages({
         description: 'Tooltip of the hitbox mode button that goes back to the automatic hitbox',
         id: 'paint.hitbox.automaticTitle'
     },
-    tolerance: {
-        defaultMessage: 'Tolerance',
-        description: 'Label of the slider (stage pixels) that says how far the automatic hitbox may stray from the ' +
-            'costume outline',
-        id: 'paint.hitbox.tolerance'
+    tight: {
+        defaultMessage: 'Tight',
+        description: 'Left end of the automatic hitbox slider: shapes that follow the costume closely',
+        id: 'paint.hitbox.tight'
     },
-    toleranceTitle: {
-        defaultMessage: 'How far the automatic hitbox may stray from the costume: more gives fewer, simpler shapes',
-        description: 'Tooltip of the automatic hitbox tolerance slider',
-        id: 'paint.hitbox.toleranceTitle'
+    cheap: {
+        defaultMessage: 'Cheap',
+        description: 'Right end of the automatic hitbox slider: fewer, simpler shapes that are quicker to test',
+        id: 'paint.hitbox.cheap'
+    },
+    levelTitle: {
+        defaultMessage: 'Left: shapes that follow the costume closely. Right: fewer, simpler shapes, quicker to ' +
+            'test for touching.',
+        description: 'Tooltip of the automatic hitbox slider',
+        id: 'paint.hitbox.levelTitle'
     }
 });
 
@@ -94,7 +97,7 @@ const HitboxTools = props => {
     );
 };
 
-// "Automatic": back to the fitted shapes (below the canvas, beside the Done button); its tolerance slider beside it
+// "Automatic": back to the fitted shapes (below the canvas, beside the Done button); its level slider beside it
 // (section 381), only while the automatic hitbox is used
 const HitboxResetButton = injectIntl(props => (
     <React.Fragment>
@@ -107,22 +110,22 @@ const HitboxResetButton = injectIntl(props => (
             {props.intl.formatMessage(messages.automatic)}
         </button>
         <label
-            className={styles.tolerance}
+            className={styles.level}
             data-disabled={props.session.shapes !== null}
-            title={props.intl.formatMessage(messages.toleranceTitle)}
+            title={props.intl.formatMessage(messages.levelTitle)}
         >
-            {props.intl.formatMessage(messages.tolerance)}
+            {props.intl.formatMessage(messages.tight)}
             <input
                 className={styles.slider}
                 disabled={props.session.shapes !== null}
-                max={MAX_TOLERANCE}
+                max={20}
                 min={1}
                 step={1}
                 type="range"
-                value={props.session.tolerance}
-                onChange={e => props.session.setTolerance(Number(e.target.value))}
+                value={props.session.level}
+                onChange={e => props.session.setLevel(Number(e.target.value))}
             />
-            <span className={styles.toleranceValue}>{props.session.tolerance}</span>
+            {props.intl.formatMessage(messages.cheap)}
         </label>
     </React.Fragment>
 ));

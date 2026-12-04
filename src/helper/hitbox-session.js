@@ -1,33 +1,33 @@
 // Desktop fork (hitbox editor mode): what the hitbox mode edits for the open costume: its shapes (null = the
-// automatic hitbox, at its tolerance: section 381), the chosen tool and shape, a polygon being clicked, and its own
+// automatic hitbox, at its level: section 383), the chosen tool and shape, a polygon being clicked, and its own
 // undo history. Every finished edit is saved into the costume at once through `save` (the engine's
 // `vm.setCostumeHitboxes`).
-import {autoTolerance, fromEngine, toEngine} from './hitbox-shapes';
+import {autoLevel, fromEngine, toEngine} from './hitbox-shapes';
 
 const MAX_UNDO = 100;
-// The engine's tolerance for the automatic hitbox (scratch-render pm-hitbox-trace.js DEFAULT_TOLERANCE), where the
-// tolerance slider starts: a copy, the paint editor does not depend on the renderer
-const DEFAULT_TOLERANCE = 2;
+// The engine's level for the automatic hitbox (scratch-render pm-hitbox-trace.js DEFAULT_LEVEL), where the level
+// slider starts: a copy, the paint editor does not depend on the renderer
+const DEFAULT_LEVEL = 8;
 
 class HitboxSession {
     /**
      * @param {function} save - called with the engine's shapes (null for the automatic outline)
      * @param {function} changed - called after anything shown changes
-     * @param {function} fitAuto - (tolerance) -> the costume's automatic hitbox at that tolerance, as shapes
+     * @param {function} fitAuto - (level) -> the costume's automatic hitbox at that level, as shapes
      */
     constructor (save, changed, fitAuto) {
         this.save = save;
         this.changed = changed;
         this.fitAuto = fitAuto;
         this.shapes = null;
-        this.tolerance = DEFAULT_TOLERANCE; // section 381: the automatic hitbox's, stage units
+        this.level = DEFAULT_LEVEL; // section 383: the automatic hitbox's, 1 (tight) .. 20 (cheap)
         this.auto = []; // the automatic hitbox's shapes, as shown
         this.tool = 'select';
         this.selected = -1;
         this.draft = null;
         this.undoStack = [];
         this.redoStack = [];
-        this.sliding = null; // the state right after the last tolerance change (the next one joins its undo step)
+        this.sliding = null; // the state right after the last level change (the next one joins its undo step)
     }
 
     /**
@@ -36,7 +36,7 @@ class HitboxSession {
      */
     load (engineShapes) {
         this.shapes = fromEngine(engineShapes);
-        this.tolerance = autoTolerance(engineShapes, DEFAULT_TOLERANCE) || DEFAULT_TOLERANCE;
+        this.level = autoLevel(engineShapes, DEFAULT_LEVEL) || DEFAULT_LEVEL;
         this.loadAuto();
         this.sliding = null;
         this.selected = -1;
@@ -46,14 +46,14 @@ class HitboxSession {
         this.changed();
     }
 
-    /** The automatic hitbox's shapes at the tolerance. */
+    /** The automatic hitbox's shapes at the level. */
     loadAuto () {
-        const shapes = this.fitAuto(this.tolerance);
+        const shapes = this.fitAuto(this.level);
         this.auto = Array.isArray(shapes) ? shapes : [];
     }
 
     snapshot () {
-        return JSON.stringify({shapes: this.shapes, tolerance: this.tolerance});
+        return JSON.stringify({shapes: this.shapes, level: this.level});
     }
 
     /** Remember the shapes before an edit (call once per edit, before changing them). */
@@ -72,7 +72,7 @@ class HitboxSession {
     /** Save the shapes shown into the costume. */
     commit () {
         if (this.shapes === null) {
-            this.save(this.tolerance === DEFAULT_TOLERANCE ? null : [{type: 'auto', tolerance: this.tolerance}]);
+            this.save(this.level === DEFAULT_LEVEL ? null : [{type: 'auto', level: this.level}]);
         }
         else this.save(toEngine(this.shapes));
         this.changed();
@@ -88,8 +88,8 @@ class HitboxSession {
 
     restore (text) {
         const state = JSON.parse(text);
-        if (state.tolerance !== this.tolerance) {
-            this.tolerance = state.tolerance;
+        if (state.level !== this.level) {
+            this.level = state.level;
             this.loadAuto();
         }
         this.shapes = state.shapes;
@@ -144,14 +144,14 @@ class HitboxSession {
     }
 
     /**
-     * Section 381: the automatic hitbox's tolerance (only while the automatic hitbox is used). Changes made one after
+     * Section 383: the automatic hitbox's level (only while the automatic hitbox is used). Changes made one after
      * another with nothing else between are one undo step, so sliding is one edit.
-     * @param {number} tolerance - stage units
+     * @param {number} level - 1 (tight) .. 20 (cheap)
      */
-    setTolerance (tolerance) {
-        if (this.shapes !== null || !(tolerance > 0) || tolerance === this.tolerance) return;
+    setLevel (level) {
+        if (this.shapes !== null || !(level >= 1 && level <= 20) || level === this.level) return;
         if (this.sliding !== this.snapshot()) this.remember();
-        this.tolerance = tolerance;
+        this.level = level;
         this.loadAuto();
         this.commit();
         this.sliding = this.snapshot();

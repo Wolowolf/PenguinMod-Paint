@@ -146,6 +146,11 @@ class PaintEditor extends React.Component {
         }
 
         if (this.state.hitboxSession && this.props.imageId !== prevProps.imageId) this.loadHitboxes();
+        // Section 383: the thorough fit of the open costume is done: show it
+        else if (this.state.hitboxSession && this.props.hitboxFitVersion !== prevProps.hitboxFitVersion) {
+            this.state.hitboxSession.loadAuto();
+            this.state.hitboxSession.changed();
+        }
 
         if (this.props.format === Formats.VECTOR && isBitmap(prevProps.format)) {
             convertToVector(this.props.clearSelectedItems, this.props.onUpdateImage);
@@ -172,7 +177,7 @@ class PaintEditor extends React.Component {
         const session = new HitboxSession(
             shapes => this.props.onUpdateHitboxes(shapes),
             () => this.setState(state => ({hitboxVersion: state.hitboxVersion + 1})),
-            tolerance => (this.props.onTraceHitbox ? this.props.onTraceHitbox(tolerance) : [])
+            level => (this.props.onTraceHitbox ? this.props.onTraceHitbox(level) : [])
         );
         this.setState({hitboxSession: session}, () => this.loadHitboxes());
     }
@@ -444,7 +449,8 @@ PaintEditor.propTypes = {
     mode: PropTypes.oneOf(Object.keys(Modes)).isRequired,
     name: PropTypes.string,
     onDeactivateEyeDropper: PropTypes.func.isRequired,
-    onTraceHitbox: PropTypes.func, // desktop fork (sections 379, 381): (tolerance) -> the automatic hitbox as shapes
+    onTraceHitbox: PropTypes.func, // desktop fork (sections 379, 381, 383): (level) -> the automatic hitbox as shapes
+    hitboxFitVersion: PropTypes.number, // desktop fork (section 383): changes when a better automatic hitbox is ready
     onGetHitboxes: PropTypes.func, // the open costume's own hitbox shapes (nothing: the automatic outline)
     onUpdateHitboxes: PropTypes.func, // saves the open costume's hitbox shapes (null: the automatic outline)
     onKeyPress: PropTypes.func.isRequired,

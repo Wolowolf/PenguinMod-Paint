@@ -147,7 +147,7 @@ const convexPieces = clean => {
  * @return {?Array<object>} null for the automatic outline
  */
 const fromEngine = shapes => {
-    if (!Array.isArray(shapes) || autoTolerance(shapes) !== null) return null;
+    if (!Array.isArray(shapes) || autoLevel(shapes) !== null) return null;
     const out = [];
     const groups = new Set();
     for (const shape of shapes) {
@@ -256,20 +256,21 @@ const pointInOutline = (points, x, y) => {
 };
 
 /**
- * Section 381: the tolerance of the automatic hitbox the costume's hitboxes ask for ([{type: 'auto', tolerance}]).
+ * Section 383: the level of the automatic hitbox the costume's hitboxes ask for ([{type: 'auto', level}]), 1 (tight)
+ * .. 20 (cheap).
  * @param {?Array<object>} shapes - the costume's hitboxes
- * @param {number} [fallback] - the tolerance of the automatic hitbox without one of its own
- * @return {?number} the tolerance; null when the costume has shapes of its own
+ * @param {number} [fallback] - the level of the automatic hitbox without one of its own
+ * @return {?number} the level; null when the costume has shapes of its own
  */
-const autoTolerance = (shapes, fallback = null) => {
+const autoLevel = (shapes, fallback = null) => {
     if (!Array.isArray(shapes)) return fallback;
     if (shapes.length !== 1 || !shapes[0] || shapes[0].type !== 'auto') return null;
-    const tolerance = Number(shapes[0].tolerance);
-    return tolerance > 0 && isFinite(tolerance) ? tolerance : fallback;
+    const level = Number(shapes[0].level);
+    return level >= 1 && level <= 20 ? level : fallback;
 };
 
 export {
-    autoTolerance,
+    autoLevel,
     convexPieces,
     cleanPolygon,
     fromEngine,

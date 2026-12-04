@@ -71,9 +71,9 @@
     cursor: default;
 }
 
-/* Section 381: the automatic hitbox's tolerance slider: label and value in Ink, a hairline track in Lines, a square
-   thumb in Accent */
-.tolerance {
+/* Section 381: the automatic hitbox's slider (section 383: its level, Tight .. Cheap): labels in Ink, a hairline
+   track in Lines, a square thumb in Accent */
+.level {
     display: flex;
     align-items: center;
     margin: 0.25rem;
@@ -81,7 +81,7 @@
     font-size: 0.75rem;
 }
 
-.tolerance[data-disabled="true"] {
+.level[data-disabled="true"] {
     color: var(--text-disabled, #aaa);
 }
 
@@ -116,9 +116,4 @@
 
 .slider:disabled::-webkit-slider-thumb {
     background: var(--text-disabled, #aaa);
-}
-
-.tolerance-value {
-    min-width: 1rem;
-    text-align: end;
 }
