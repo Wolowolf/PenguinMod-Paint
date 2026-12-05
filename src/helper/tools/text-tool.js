@@ -327,7 +327,7 @@ class TextTool extends paper.Tool {
         this.element.style.height = `${this.textBox.internalBounds.height}px`;
         this.element.style.textAlign = "left";
 
-        // The transform origin needs to be updated in RTL because this.textBox.internalBounds.x
+        // The transform origin needs to be updated when right aligned because this.textBox.internalBounds.x
         // changes as you type
         if (this.alignment === "right") {
             this.element.style.textAlign = "right";

@@ -536,7 +536,6 @@ const ModeToolsComponent = props => {
                             popoverContent={
                                 <InputGroup
                                     className={styles.modContextMenu}
-                                    rtl={props.rtl}
                                 >
                                     {selectableShapesList}
                                 </InputGroup>
@@ -655,7 +654,6 @@ const ModeToolsComponent = props => {
                                 popoverContent={
                                     <InputGroup
                                         className={styles.modContextMenu}
-                                        rtl={props.rtl}
                                     >
                                         {lineJoinReshape}
                                         {deleteSelectedNodes}
@@ -777,7 +775,6 @@ const ModeToolsComponent = props => {
                                         popoverContent={
                                             <InputGroup
                                                 className={styles.modContextMenu}
-                                                rtl={props.rtl}
                                             >
                                                 {reshapingMethods}
                                             </InputGroup>
@@ -798,7 +795,6 @@ const ModeToolsComponent = props => {
                                 popoverContent={
                                     <InputGroup
                                         className={styles.modContextMenu}
-                                        rtl={props.rtl}
                                     >
                                         {flipOptions}
                                         {movementOptions}

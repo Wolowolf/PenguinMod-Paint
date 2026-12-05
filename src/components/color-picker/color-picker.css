@@ -108,16 +108,8 @@ body :global(.Popover) {
     user-select: none;
 }
 
-[dir="ltr"] .gradient-picker-row > img + img {
+.gradient-picker-row > img + img {
     margin-left: calc(2 * $grid-unit);
-}
-
-[dir="rtl"] .gradient-picker-row > img + img {
-    margin-right: calc(2 * $grid-unit);
-}
-
-[dir="rtl"] .gradient-swatches-row {
-    flex-direction: row-reverse;
 }
 
 .picker-row {
@@ -140,12 +132,6 @@ body :global(.Popover) {
 .picker-row .picker-text {
     box-sizing: border-box;
     width: 100%;
-}
-[dir="ltr"] .picker-row .picker-text {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
-}
-[dir="rtl"] .picker-row .picker-text {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
 }

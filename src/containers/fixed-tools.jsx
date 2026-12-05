@@ -9,7 +9,6 @@ import {changeFormat} from '../reducers/format';
 import {clearSelectedItems, setSelectedItems} from '../reducers/selected-items';
 import {deactivateEyeDropper} from '../reducers/eye-dropper';
 import {setTextEditTarget} from '../reducers/text-edit-target';
-import {setLayout} from '../reducers/layout';
 
 import {getSelectedLeafItems} from '../helper/selection';
 import {bringToFront, sendBackward, sendToBack, bringForward} from '../helper/order';
@@ -113,9 +112,6 @@ const mapDispatchToProps = dispatch => ({
     },
     removeTextEditTarget: () => {
         dispatch(setTextEditTarget());
-    },
-    setLayout: layout => {
-        dispatch(setLayout(layout));
     },
     setSelectedItems: format => {
         dispatch(setSelectedItems(getSelectedLeafItems(), isBitmap(format)));

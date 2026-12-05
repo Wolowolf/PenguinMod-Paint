@@ -188,7 +188,6 @@ class ColorPicker extends React.Component {
                 hue={this.state.hue}
                 isEyeDropping={this.props.isEyeDropping}
                 mode={this.props.mode}
-                rtl={this.props.rtl}
                 saturation={this.state.saturation}
                 alpha={this.state.alpha * 100}
                 onAlphaChange={this.handleAlphaChange}
@@ -225,7 +224,6 @@ ColorPicker.propTypes = {
     onSelectColor: PropTypes.func.isRequired,
     onSelectColor2: PropTypes.func.isRequired,
     onSwap: PropTypes.func,
-    rtl: PropTypes.bool.isRequired,
     shouldShowGradientTools: PropTypes.bool.isRequired
 };
 
@@ -233,7 +231,6 @@ const mapStateToProps = state => ({
     colorIndex: state.scratchPaint.fillMode.colorIndex,
     isEyeDropping: state.scratchPaint.color.eyeDropper.active,
     mode: state.scratchPaint.mode,
-    rtl: state.scratchPaint.layout.rtl
 });
 
 const mapDispatchToProps = dispatch => ({

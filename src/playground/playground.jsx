@@ -37,9 +37,6 @@ class Playground extends React.Component {
             'handleUpdateImage',
             'onUploadImage'
         ]);
-        // Append ?dir=rtl to URL to get RTL layout
-        const match = location.search.match(/dir=([^&]+)/);
-        const rtl = match && match[1] == 'rtl';
         this.id = 0;
         this.state = {
             name: 'meow',
@@ -48,7 +45,6 @@ class Playground extends React.Component {
             imageFormat: 'svg', // 'svg', 'png', or 'jpg'
             image: svgString, // svg string or data URI
             imageId: this.id, // If this changes, the paint editor will reload
-            rtl: rtl,
         };
         this.reusableCanvas = document.createElement('canvas');
     }

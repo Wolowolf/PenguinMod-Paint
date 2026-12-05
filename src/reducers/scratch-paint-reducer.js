@@ -18,7 +18,6 @@ import fillModeReducer from './fill-mode';
 import fontReducer from './font';
 import formatReducer from './format';
 import hoverReducer from './hover';
-import layoutReducer from './layout';
 import modalsReducer from './modals';
 import penModeReducer from './pen-mode';
 import selectedItemReducer from './selected-items';
@@ -49,7 +48,6 @@ export default combineReducers({
     font: fontReducer,
     format: formatReducer,
     hoveredItemId: hoverReducer,
-    layout: layoutReducer,
     modals: modalsReducer,
     penMode: penModeReducer,
     selectedItems: selectedItemReducer,

@@ -85,7 +85,6 @@ class ColorPickerComponent extends React.Component {
         return (
             <div
                 className={styles.colorPickerContainer}
-                dir={this.props.rtl ? 'rtl' : 'ltr'}
             >
                 {this.props.shouldShowGradientTools ? (
                     <div>
@@ -389,7 +388,6 @@ ColorPickerComponent.propTypes = {
     onSelectColor2: PropTypes.func.isRequired,
     onSwap: PropTypes.func,
     onTransparent: PropTypes.func.isRequired,
-    rtl: PropTypes.bool.isRequired,
     saturation: PropTypes.number.isRequired,
     shouldShowGradientTools: PropTypes.bool.isRequired
 };

@@ -238,7 +238,6 @@ const FixedToolsComponent = props => {
                             popoverContent={
                                 <InputGroup
                                     className={styles.modContextMenu}
-                                    rtl={props.rtl}
                                 >
                                     <Button
                                         className={classNames(styles.modMenuItem, {
@@ -309,13 +308,11 @@ FixedToolsComponent.propTypes = {
     onUndo: PropTypes.func.isRequired,
     onUngroup: PropTypes.func.isRequired,
     onUpdateName: PropTypes.func.isRequired,
-    rtl: PropTypes.bool.isRequired,
     width: PropTypes.number
 };
 
 const mapStateToProps = state => ({
     format: state.scratchPaint.format,
-    rtl: state.scratchPaint.layout.rtl,
     selectedItems: state.scratchPaint.selectedItems,
     undoState: state.scratchPaint.undo
 });

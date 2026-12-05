@@ -80,7 +80,6 @@ const messages = defineMessages({
 const PaintEditorComponent = props => (
     <div
         className={styles.editorContainer}
-        dir={props.rtl ? 'rtl' : 'ltr'}
         data-paint-theme={props.theme}
     >
         {props.canvas !== null ? ( // eslint-disable-line no-negated-condition
@@ -434,7 +433,6 @@ PaintEditorComponent.propTypes = {
     onZoomReset: PropTypes.func.isRequired,
     rotationCenterX: PropTypes.number,
     rotationCenterY: PropTypes.number,
-    rtl: PropTypes.bool,
     setCanvas: PropTypes.func.isRequired,
     setTextArea: PropTypes.func.isRequired,
     showRoundedRectMode: PropTypes.bool,

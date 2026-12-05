@@ -16,14 +16,9 @@
     filter: brightness(1.7);
 }
 
-[dir="ltr"] .mod-dashed-border {
+.mod-dashed-border {
     border-right: 1px dashed $ui-pane-border;
     padding-right: calc(3 * $grid-unit);
-}
-
-[dir="rtl"] .mod-dashed-border {
-    border-left: 1px dashed $ui-pane-border;
-    padding-left: calc(3 * $grid-unit);
 }
 
 .mod-labeled-icon-height {
@@ -71,36 +66,18 @@ $border-radius: 0.25rem;
     border: 1px solid $ui-pane-border;
     border-radius: 0;
     padding: .35rem;
-}
-
-[dir="ltr"] .button-group-button {
     border-left: none;
 }
 
-[dir="rtl"] .button-group-button {
-    border-right: none;
-}
-
-[dir="ltr"] .button-group-button:last-of-type {
+.button-group-button:last-of-type {
     border-top-right-radius: $border-radius;
     border-bottom-right-radius: $border-radius;
 }
 
-[dir="ltr"] .button-group-button:first-of-type {
+.button-group-button:first-of-type {
     border-left: 1px solid $ui-pane-border;
     border-top-left-radius: $border-radius;
     border-bottom-left-radius: $border-radius;
-}
-
-[dir="rtl"] .button-group-button:last-of-type {
-    border-top-left-radius: $border-radius;
-    border-bottom-left-radius: $border-radius;
-}
-
-[dir="rtl"] .button-group-button:first-of-type {
-    border-right: 1px solid $ui-pane-border;
-    border-top-right-radius: $border-radius;
-    border-bottom-right-radius: $border-radius;
 }
 
 .button-group-button-icon {

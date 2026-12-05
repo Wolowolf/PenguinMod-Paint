@@ -16,7 +16,6 @@ import {clearSelectedItems, setSelectedItems} from '../reducers/selected-items';
 import {deactivateEyeDropper} from '../reducers/eye-dropper';
 import {setTextEditTarget} from '../reducers/text-edit-target';
 import {updateViewBounds} from '../reducers/view-bounds';
-import {setLayout} from '../reducers/layout';
 import {setTheme as setReduxTheme} from '../reducers/theme';
 import {setCustomFonts} from '../reducers/custom-fonts';
 
@@ -41,7 +40,6 @@ window.paper = paper;
  *     imageFormat='svg'
  *     rotationCenterX={optionalCenterPointX}
  *     rotationCenterY={optionalCenterPointY}
- *     rtl={true|false}
  *     onUpdateImage={handleUpdateImageFunction}
  *     zoomLevelId={optionalZoomLevelId}
  * />
@@ -62,9 +60,6 @@ window.paper = paper;
  *
  * `rotationCenterY`: y coordinate relative to the top left corner of the sprite of
  * the point that should be centered.
- *
- * `rtl`: True if the paint editor should be laid out right to left (meant for right
- * to left languages)
  *
  * `onUpdateImage`: A handler called with the new image (either an SVG string or an
  * ImageData) each time the drawing is edited.
@@ -104,7 +99,6 @@ class PaintEditor extends React.Component {
             hitboxSession: null, // desktop fork (hitbox editor mode): set while the hitbox mode is on
             hitboxVersion: 0
         };
-        this.props.setLayout(this.props.rtl ? 'rtl' : 'ltr');
         this.props.onCustomFontsChanged(this.props.customFonts);
         resizeView(this.props.width, this.props.height);
     }
@@ -123,9 +117,6 @@ class PaintEditor extends React.Component {
             this.switchModeForFormat(Formats.BITMAP);
         } else if (!isVector(this.props.format) && isVector(newProps.format)) {
             this.switchModeForFormat(Formats.VECTOR);
-        }
-        if (newProps.rtl !== this.props.rtl) {
-            this.props.setLayout(newProps.rtl ? 'rtl' : 'ltr');
         }
         if (this.props.theme !== newProps.theme) {
             this.props.setReduxTheme('default');
@@ -400,7 +391,6 @@ class PaintEditor extends React.Component {
                 name={this.props.name}
                 rotationCenterX={this.props.rotationCenterX}
                 rotationCenterY={this.props.rotationCenterY}
-                rtl={this.props.rtl}
                 setCanvas={this.setCanvas}
                 setTextArea={this.setTextArea}
                 textArea={this.state.textArea}
@@ -467,8 +457,6 @@ PaintEditor.propTypes = {
     removeTextEditTarget: PropTypes.func.isRequired,
     rotationCenterX: PropTypes.number,
     rotationCenterY: PropTypes.number,
-    rtl: PropTypes.bool,
-    setLayout: PropTypes.func.isRequired,
     setSelectedItems: PropTypes.func.isRequired,
     shouldShowRedo: PropTypes.func.isRequired,
     shouldShowUndo: PropTypes.func.isRequired,
@@ -516,9 +504,6 @@ const mapDispatchToProps = dispatch => ({
     },
     removeTextEditTarget: () => {
         dispatch(setTextEditTarget());
-    },
-    setLayout: layout => {
-        dispatch(setLayout(layout));
     },
     setReduxTheme: theme => {
         dispatch(setReduxTheme(theme));

@@ -35,14 +35,9 @@
     margin-top: calc(2 * $grid-unit);
 }
 
-[dir="ltr"] .mod-dashed-border {
+.mod-dashed-border {
     border-right: 1px dashed $ui-pane-border;
     padding-right: calc(2 * $grid-unit);
-}
-
-[dir="rtl"] .mod-dashed-border {
-    border-left: 1px dashed $ui-pane-border;
-    padding-left: calc(2 * $grid-unit);
 }
 .mod-labeled-icon-height {
     height: 2.85rem; /* for the second row so the dashed borders are equal in size */
@@ -55,36 +50,18 @@ $border-radius: 0.25rem;
     border: 1px solid $ui-pane-border;
     border-radius: 0;
     padding: .35rem;
-}
-
-[dir="ltr"] .button-group-button {
     border-left: none;
 }
 
-[dir="rtl"] .button-group-button {
-    border-right: none;
-}
-
-[dir="ltr"] .button-group-button:last-of-type {
+.button-group-button:last-of-type {
     border-top-right-radius: $border-radius;
     border-bottom-right-radius: $border-radius;
 }
 
-[dir="ltr"] .button-group-button:first-of-type {
+.button-group-button:first-of-type {
     border-left: 1px solid $ui-pane-border;
     border-top-left-radius: $border-radius;
     border-bottom-left-radius: $border-radius;
-}
-
-[dir="rtl"] .button-group-button:last-of-type {
-    border-top-left-radius: $border-radius;
-    border-bottom-left-radius: $border-radius;
-}
-
-[dir="rtl"] .button-group-button:first-of-type {
-    border-right: 1px solid $ui-pane-border;
-    border-top-right-radius: $border-radius;
-    border-bottom-right-radius: $border-radius;
 }
 
 .button-group-button-icon {
@@ -100,12 +77,8 @@ $border-radius: 0.25rem;
     margin-left: calc(2 * $grid-unit);
 }
 
-[dir="ltr"] .mod-margin-after {
+.mod-margin-after {
     margin-right: calc(2 * $grid-unit);
-}
-
-[dir="rtl"] .mod-margin-after {
-    margin-left: calc(2 * $grid-unit);
 }
 
 .controls-container {
@@ -181,12 +154,8 @@ $border-radius: 0.25rem;
     --paint-text-primary: var(--text-on-accent);
 }
 
-[dir="ltr"] .bitmap-button-icon {
+.bitmap-button-icon {
     margin-right: calc(2 * $grid-unit);
-}
-
-[dir="rtl"] .bitmap-button-icon {
-    margin-left: calc(2 * $grid-unit);
 }
 
 @media only screen and (max-width: $full-size-paint) {
