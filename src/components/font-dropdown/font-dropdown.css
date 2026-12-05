@@ -1,18 +1,15 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
 
+/* as wide as the longest font name, the same space on all four sides as the editor's menus
+   (--pm-menu-pad, set by the editor) */
 .mod-menu-item {
     display: flex;
-    margin: 0 -$grid-unit;
-    min-width: 6.25rem;
-    padding: calc(2 * $grid-unit);
-    padding-left: calc(3 * $grid-unit);
-    padding-right: calc(3 * $grid-unit);
-    width: 8.5rem;
+    padding: var(--pm-menu-pad, 8px);
     cursor: pointer;
     transition: 0.1s ease;
     align-items: center;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
 }
 
 .mod-menu-item:hover {
@@ -30,6 +27,11 @@
 .font-context-menu {
     display: grid;
     grid-template-columns: auto auto auto;
+}
+
+/* no strip around the font list */
+:global(.Popover-body):has(.font-context-menu) {
+    padding: 0;
 }
 
 .mod-unselect {
