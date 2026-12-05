@@ -88,6 +88,22 @@
     font-size: 0.75rem;
     white-space: nowrap;
 }
+/* Section 389: how far the automatic hitbox's search is: a hairline frame in Lines, filled in Accent */
+.progress {
+    flex: none;
+    align-self: center;
+    width: 4rem;
+    height: 0.5rem;
+    margin: 0.25rem;
+    border: var(--pm-hairline, 1px) solid var(--ui-edge, #c3ccd8);
+}
+
+.progress > span {
+    display: block;
+    height: 100%;
+    background: var(--ui-accent, #00c3ff);
+}
+
 .level[data-disabled="true"] {
     color: var(--text-disabled, #aaa);
 }

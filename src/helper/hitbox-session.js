@@ -13,7 +13,8 @@ class HitboxSession {
     /**
      * @param {function} save - called with the engine's shapes (null for the automatic outline)
      * @param {function} changed - called after anything shown changes
-     * @param {function} fitAuto - (level) -> the costume's automatic hitbox at that level, as shapes
+     * @param {function} fitAuto - (level) -> the costume's automatic hitbox at that level, as shapes, or (section
+     * 389) while it is still searched {shapes: the best so far, progress: 0 .. 1}
      * @param {?function} scoreOf - (engine shapes) -> their touching cost (section 385), 1 = the cheapest shape
      */
     constructor (save, changed, fitAuto, scoreOf) {
@@ -24,6 +25,7 @@ class HitboxSession {
         this.shapes = null;
         this.level = DEFAULT_LEVEL; // section 383: the automatic hitbox's, 1 (tight) .. 20 (cheap)
         this.auto = []; // the automatic hitbox's shapes, as shown
+        this.progress = null; // section 389: 0 .. 1 while the automatic hitbox is still searched, else null
         this.tool = 'select';
         this.selected = -1;
         this.draft = null;
@@ -50,8 +52,11 @@ class HitboxSession {
 
     /** The automatic hitbox's shapes at the level. */
     loadAuto () {
-        const shapes = this.fitAuto(this.level);
+        const result = this.fitAuto(this.level);
+        const shapes = result && !Array.isArray(result) ? result.shapes : result;
         this.auto = Array.isArray(shapes) ? shapes : [];
+        this.progress = result && !Array.isArray(result) ? Math.min(1, Math.max(0, Number(result.progress) || 0)) :
+            null;
     }
 
     snapshot () {

@@ -72,6 +72,11 @@ const messages = defineMessages({
         description: 'Tooltip of the hitbox cost',
         id: 'paint.hitbox.costTitle'
     },
+    searching: {
+        defaultMessage: 'Finding the automatic hitbox: {percent} % (the best shapes so far are shown)',
+        description: 'Tooltip of the progress bar shown while the automatic hitbox is still being searched',
+        id: 'paint.hitbox.searching'
+    },
     levelTitle: {
         defaultMessage: 'Left: shapes that follow the costume closely. Right: fewer, simpler shapes, quicker to ' +
             'test for touching.',
@@ -109,7 +114,7 @@ const HitboxTools = props => {
 };
 
 // "Automatic": back to the fitted shapes (below the canvas, beside the Done button); its level slider beside it
-// (section 381), only while the automatic hitbox is used
+// (section 381), only while the automatic hitbox is used; section 389: a progress bar while it is still searched
 const HitboxResetButton = injectIntl(props => (
     <React.Fragment>
         <button
@@ -138,6 +143,19 @@ const HitboxResetButton = injectIntl(props => (
             />
             {props.intl.formatMessage(messages.cheap)}
         </label>
+        {props.session.shapes === null && props.session.progress !== null ? (
+            <span
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={Math.round(props.session.progress * 100)}
+                className={styles.progress}
+                role="progressbar"
+                title={props.intl.formatMessage(messages.searching,
+                    {percent: Math.round(props.session.progress * 100)})}
+            >
+                <span style={{width: `${props.session.progress * 100}%`}} />
+            </span>
+        ) : null}
         {props.session.score === null ? null : (
             <span
                 className={styles.cost}
