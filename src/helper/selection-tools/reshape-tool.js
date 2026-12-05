@@ -35,6 +35,14 @@ class ReshapeTool extends paper.Tool {
     static get TOLERANCE() {
         return ReshapeTool.HANDLE_RADIUS + ReshapeTool.HANDLE_PADDING;
     }
+    /** The same for points and handles: grows with a handle size chosen above the editor's own */
+    static get HANDLE_TOLERANCE() {
+        return Math.max(ReshapeTool.TOLERANCE, (ReshapeTool.HANDLE_SIZE / 2) + 2.25);
+    }
+    /** Drawn handle diameter: the "Reshape tool handle size" app setting sets paper.settings.pmReshapeHandleSize */
+    static get HANDLE_SIZE() {
+        return paper.settings.pmReshapeHandleSize || (ReshapeTool.HANDLE_RADIUS * 2) - 2.5;
+    }
     /**
      * Units of padding around the visible handle area that will still register clicks as "touching the handle"
      */
@@ -89,7 +97,7 @@ class ReshapeTool extends paper.Tool {
         // A handle's size is given in diameter, and each handle has a 2.5-pixel stroke that isn't part of its size:
         // https://github.com/LLK/paper.js/blob/a187e4c81cc63f3d48c5097b9a9fbddde9f057da/src/item/Item.js#L4480
         // Size the handles such that clicking on either the stroke or the handle itself will be registered as a drag
-        paper.settings.handleSize = (ReshapeTool.HANDLE_RADIUS * 2) - 2.5;
+        paper.settings.handleSize = ReshapeTool.HANDLE_SIZE;
     }
     /**
      * Returns the hit options for segments to use when conducting hit tests. Segments are only visible
@@ -100,7 +108,7 @@ class ReshapeTool extends paper.Tool {
     getSelectedSegmentHitOptions() {
         const hitOptions = {
             segments: true,
-            tolerance: ReshapeTool.TOLERANCE / paper.view.zoom,
+            tolerance: ReshapeTool.HANDLE_TOLERANCE / paper.view.zoom,
             match: hitResult => {
                 if (hitResult.type !== 'segment') return false;
                 if (hitResult.item.data && hitResult.item.data.noHover) return false;
@@ -119,7 +127,7 @@ class ReshapeTool extends paper.Tool {
     getHandleHitOptions() {
         const hitOptions = {
             handles: true,
-            tolerance: ReshapeTool.TOLERANCE / paper.view.zoom,
+            tolerance: ReshapeTool.HANDLE_TOLERANCE / paper.view.zoom,
             match: hitResult => {
                 if (hitResult.item.data && hitResult.item.data.noHover) return false;
                 // Only hit test against handles that are visible, that is,
