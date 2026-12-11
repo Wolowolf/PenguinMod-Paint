@@ -13,7 +13,7 @@
     flex-basis: 2rem;
     flex-shrink: 0;
     height: 100%;
-    border: 1px solid var(--ui-edge, #c6cdd6);
+    border: var(--pm-hairline, 1px) solid var(--ui-edge, #c6cdd6);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
 }
@@ -29,7 +29,7 @@
     flex-shrink: 0;
     height: 100%;
 
-    border: 1px solid $ui-pane-border;
+    border: var(--pm-hairline, 1px) solid $ui-pane-border;
 
     align-items: center;
     justify-content: center;
@@ -55,7 +55,7 @@
     width: 0.75rem;
     height: 0.75rem;
     background: white;
-    border: 1px solid var(--ui-edge, #c6cdd6);
+    border: var(--pm-hairline, 1px) solid var(--ui-edge, #c6cdd6);
     /* Make sure it appears below the transparent icon */
     z-index: 1;
 }

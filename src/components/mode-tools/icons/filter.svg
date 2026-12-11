@@ -6,7 +6,7 @@
     <defs></defs>
     <mask id="myMask">
         <!-- Everything under a white pixel will be visible -->
-        <rect x="0" y="0" width="20" height="20" fill="white" />
+        <rect x="0" y="0" width="20" height="20" fill="white"  shape-rendering="crispEdges"/>
 
         <!-- Everything under a black pixel will be invisible -->
         <g id="copy" transform="translate(0.000000, 0.000000)">
@@ -17,7 +17,7 @@
     </mask>
     <mask id="myMask2">
         <!-- Everything under a white pixel will be visible -->
-        <rect x="0" y="0" width="20" height="20" fill="white" />
+        <rect x="0" y="0" width="20" height="20" fill="white"  shape-rendering="crispEdges"/>
 
         <!-- Everything under a black pixel will be invisible -->
         <g id="copy" transform="translate(0.000000, 0.000000)">

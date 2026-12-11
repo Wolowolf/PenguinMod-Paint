@@ -19,7 +19,7 @@
 }
 
 .editor-container-top {
-    border-bottom: 1px dashed $ui-pane-border;
+    border-bottom: var(--pm-hairline, 1px) dashed $ui-pane-border;
     padding-bottom: calc(2 * $grid-unit);
 }
 
@@ -36,7 +36,7 @@
 }
 
 .mod-dashed-border {
-    border-right: 1px dashed $ui-pane-border;
+    border-right: var(--pm-hairline, 1px) dashed $ui-pane-border;
     padding-right: calc(2 * $grid-unit);
 }
 .mod-labeled-icon-height {
@@ -47,7 +47,7 @@ $border-radius: 0.25rem;
 
 .button-group-button {
     display: inline-block;
-    border: 1px solid $ui-pane-border;
+    border: var(--pm-hairline, 1px) solid $ui-pane-border;
     border-radius: 0;
     padding: .35rem;
     border-left: none;
@@ -59,7 +59,7 @@ $border-radius: 0.25rem;
 }
 
 .button-group-button:first-of-type {
-    border-left: 1px solid $ui-pane-border;
+    border-left: var(--pm-hairline, 1px) solid $ui-pane-border;
     border-top-left-radius: $border-radius;
     border-bottom-left-radius: $border-radius;
 }
@@ -94,7 +94,7 @@ $border-radius: 0.25rem;
     width: 100%;
     flex-grow: 1;
     min-width: 402px; /* Leave room for the border */
-    border: 1px solid #e8edf1;
+    border: var(--pm-hairline, 1px) solid #e8edf1;
     border-radius: .25rem;
     position: relative;
     overflow: visible;

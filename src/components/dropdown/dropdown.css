@@ -1,7 +1,7 @@
 @import '../../css/colors.css';
 
 .dropdown {
-    border: 1px solid $form-border;
+    border: var(--pm-hairline, 1px) solid $form-border;
     border-radius: 5px;
     overflow: visible;
     min-width: 3.5rem;

@@ -82,7 +82,7 @@
 
 .deny {
     background-color: var(--ui-surface, white);
-    outline-width: 1px;
+    outline-width: var(--pm-hairline, 1px);
     outline-style: solid;
     outline-color: #d9d9d9;
     color: var(--text-on-surface, black);

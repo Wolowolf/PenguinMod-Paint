@@ -21,7 +21,7 @@ Edited to add input-range-small
     --paint-text-primary: var(--text-on-surface, #575e75);
     color: $text-primary;
 
-    border-width: 1px;
+    border-width: var(--pm-hairline, 1px);
     border-style: solid;
     border-color: $form-border;
     border-radius: 2rem;

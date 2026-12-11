@@ -10,7 +10,7 @@ body :global(.Popover) {
 
 :global(.Popover-body) {
     background: white;
-    border: 1px solid #ddd;
+    border: var(--pm-hairline, 1px) solid #ddd;
     padding: 4px;
     border-radius: 4px;
     padding: 4px;
@@ -43,7 +43,7 @@ body :global(.Popover) {
 }
 
 .divider {
-    border-top: 1px solid var(--ui-edge, #ddd);
+    border-top: var(--pm-hairline, 1px) solid var(--ui-edge, #ddd);
     margin: 8px;
 }
 
@@ -59,7 +59,7 @@ body :global(.Popover) {
 .swatch {
     width: 1.5rem;
     height: 1.5rem;
-    border: 1px solid #ddd;
+    border: var(--pm-hairline, 1px) solid #ddd;
     border-radius: 4px;
     box-sizing: content-box;
     display: flex;
@@ -80,7 +80,7 @@ body :global(.Popover) {
 }
 
 .active-swatch {
-    border: 1px solid var(--ui-accent, #00c3ff);
+    border: var(--pm-hairline, 1px) solid var(--ui-accent, #00c3ff);
 }
 
 /* desktop: no translucent ring; the active swatch is drawn 3px larger on each side instead (same layout place) */

@@ -7,11 +7,11 @@
     <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
         <g id="rotation-point" stroke="#00c3ff" stroke-width="1.35">
             <g id="set-center" transform="translate(3.000000, 3.000000)">
-                <path d="M0,7 L5,7" id="Stroke-1"></path>
-                <path d="M9,7 L14,7" id="Stroke-3"></path>
+                <path d="M0,7 L5,7" id="Stroke-1" shape-rendering="crispEdges"></path>
+                <path d="M9,7 L14,7" id="Stroke-3" shape-rendering="crispEdges"></path>
                 <path d="M8.999856,6.999928 C8.999856,8.10506621 8.10344814,8.999856 6.999928,8.999856 C5.89478979,8.999856 5,8.10506621 5,6.999928 C5,5.89478979 5.89478979,5 6.999928,5 C8.10344814,5 8.999856,5.89478979 8.999856,6.999928 Z" id="Stroke-5"></path>
-                <path d="M7,0 L7,5" id="Stroke-7"></path>
-                <path d="M7,9 L7,14" id="Stroke-9"></path>
+                <path d="M7,0 L7,5" id="Stroke-7" shape-rendering="crispEdges"></path>
+                <path d="M7,9 L7,14" id="Stroke-9" shape-rendering="crispEdges"></path>
             </g>
         </g>
     </g>
