@@ -1,15 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <!-- Generator: Sketch 50.2 (55047) - http://www.bohemiancoding.com/sketch -->
-    <title>fill-horz-gradient-enabled</title>
-    <desc>Created with Sketch.</desc>
-    <defs>
-        <linearGradient x1="100%" y1="50%" x2="0%" y2="50%" id="linearGradient-1">
-            <stop stop-color="#FFFFFF" offset="0%"></stop>
-            <stop stop-color="#00c3ff" offset="100%"></stop>
-        </linearGradient>
-    </defs>
-    <g id="fill-horz-gradient-enabled" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-opacity="0.15">
-        <rect id="Horizontal" stroke="#000000" fill="url(#linearGradient-1)" x="0.5" y="0.5" width="19" height="19" rx="4"></rect>
-    </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 20 20"><path d="M2 2h16v16h-16zM3 3h14v14h-14z" fill="#00c3ff" fill-rule="evenodd" shape-rendering="crispEdges"/><path d="M3 3h4v14h-4z" fill="#00c3ff" fill-rule="evenodd" shape-rendering="crispEdges"/><path d="M8 3h3v14h-3z" fill="#00c3ff" fill-rule="evenodd" shape-rendering="crispEdges"/><path d="M12 3h2v14h-2z" fill="#00c3ff" fill-rule="evenodd" shape-rendering="crispEdges"/><path d="M15 3h1v14h-1z" fill="#00c3ff" fill-rule="evenodd" shape-rendering="crispEdges"/></svg>

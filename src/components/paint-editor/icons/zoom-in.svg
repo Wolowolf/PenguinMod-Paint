@@ -1,15 +1,1 @@
-<?xml version="1.0"?>
-<svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="6 6 24 24">
-<defs>
-    <style>
-        .cls-4{fill:none;stroke:#575e75;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}
-    </style>
-</defs>
-<title>zoom-in</title>
-<g class="cls-3">
-    <circle class="cls-4" cx="18" cy="18" r="7"/>
-    <line class="cls-4" x1="23" y1="23" x2="26" y2="26"/>
-    <line class="cls-4" x1="16" y1="18" x2="20" y2="18" shape-rendering="crispEdges"/>
-    <line class="cls-4" x1="18" y1="16" x2="18" y2="20" shape-rendering="crispEdges"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M2 2h11v11h-11zM4 4h7v7h-7z" fill="#575e75" fill-rule="evenodd" shape-rendering="crispEdges"/><path d="M11.5 13L13 11.5L18.5 17L17 18.5z" fill="#575e75" fill-rule="evenodd"/><path d="M6.75 5L8.25 5L8.25 6.75L10 6.75L10 8.25L8.25 8.25L8.25 10L6.75 10L6.75 8.25L5 8.25L5 6.75L6.75 6.75z" fill="#575e75" fill-rule="evenodd" shape-rendering="crispEdges"/></svg>
